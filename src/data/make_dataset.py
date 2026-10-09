@@ -18,7 +18,7 @@ def read_data_from_files(files):
     for f in files:
         participant = f.split("-")[1].replace("Tracker/data/raw/MetaMotion/MetaMotion/","")
         label = f.split("-")[2].rstrip("_")
-        category = f.split("-")[3].rstrip("2").rstrip("_MetaWear_2019")
+        category = f.split("-")[3].rstrip("123").rstrip("_MetaWear_2019")
         df = pd.read_csv(f)
 
         df["participant"] = participant
