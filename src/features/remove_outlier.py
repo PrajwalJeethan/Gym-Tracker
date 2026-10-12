@@ -150,6 +150,7 @@ for col in outlier_columns:
 
 
 def mark_outliers_lof(dataset, columns, n=20):
+
     """Mark values as outliers using LOF
 
     Args:
@@ -171,3 +172,36 @@ def mark_outliers_lof(dataset, columns, n=20):
 
     dataset["outlier_lof"] = outliers == -1
     return dataset, outliers, X_scores
+
+
+dataset, outliers, X_scores = mark_outliers_lof(df, outlier_columns)
+for col in outlier_columns:
+    plot_binary_outliers(dataset, col, "outlier_lof", reset_index=True)
+
+
+label  = "bench"
+for col in outlier_columns:
+    dataset = mark_outliers_iqr(df[df["label"] == label], col)
+    plot_binary_outliers(dataset, col, col + "_outlier", reset_index=True)
+
+for col in outlier_columns:
+    dataset = mark_outliers_chauvenet(df[df["label"] == label], col)
+    plot_binary_outliers(dataset, col, col + "_outlier", reset_index=True)
+
+dataset, outliers, X_scores = mark_outliers_lof(df[df["label"] == label], outlier_columns)
+for col in outlier_columns:
+    plot_binary_outliers(dataset, col, "outlier_lof", reset_index=True)
+
+outlier_removed_df = df.copy()
+for col in outlier_columns:
+    for label in df["label"].unique():
+        dataset = mark_outliers_chauvenet(df[df["label"] == label], col)
+
+        #Replace the outlier values with NaN
+        dataset.loc[dataset[col + "_outlier"],col]  = np.nan
+        #Replace the outlier values with the original values in the outlier_removed_df
+        outlier_removed_df.loc[outlier_removed_df["label"] == label, col] = dataset[col]
+
+outlier_removed_df.info()
+
+outlier_removed_df.to_pickle("../../data/interim/02_outliers_removed_chauvenet.pkl")
