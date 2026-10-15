@@ -102,6 +102,24 @@ subset[["acc_r","gyro_r"]].plot(subplots=True)
 # Temporal abstraction
 # --------------------------------------------------------------
 
+df_temp = df_squared.copy()
+
+NumAbs = NumericalAbstraction()
+
+predictor_columns = predictor_columns + ["acc_r","gyro_r"]
+
+ws = 1000 // 200  # window size is 1 second and 200ms is our step size
+
+temporal_abstraction_list = []
+for s in df_temp['set'].unique():
+    subset = df_temp[df_temp['set'] == s].copy()
+    for c in predictor_columns:
+        subset = NumAbs.abstract_numerical(subset, [c], ws, "mean")
+        subset = NumAbs.abstract_numerical(subset, [c], ws, "std")
+    temporal_abstraction_list.append(subset)
+df_temp = pd.concat(temporal_abstraction_list)
+
+
 
 # --------------------------------------------------------------
 # Frequency features
