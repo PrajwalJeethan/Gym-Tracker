@@ -119,11 +119,15 @@ for s in df_temp['set'].unique():
     temporal_abstraction_list.append(subset)
 df_temp = pd.concat(temporal_abstraction_list)
 
+subset[["acc_y","acc_y_temp_mean_ws_5","acc_y_temp_std_ws_5"]].plot()
+subset[["gyro_y","gyro_y_temp_mean_ws_5","gyro_y_temp_std_ws_5"]].plot()
+
 
 
 # --------------------------------------------------------------
 # Frequency features
 # --------------------------------------------------------------
+df_freq = df_temp.copy()
 
 
 # --------------------------------------------------------------
